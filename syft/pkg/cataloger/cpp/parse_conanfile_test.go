@@ -119,3 +119,37 @@ func TestParseConanfileCommentInRequires(t *testing.T) {
 
 	pkgtest.TestFileParser(t, fixture, parseConanfile, expected, expectedRelationships)
 }
+
+func TestParseConanfileWithoutFinalNewline(t *testing.T) {
+	// the last requirement is on a line that does not end with a newline
+	fixture := "testdata/conanfile-no-final-newline.txt"
+	fixtureLocationSet := file.NewLocationSet(file.NewLocation(fixture))
+	expected := []pkg.Package{
+		{
+			Name:      "catch2",
+			Version:   "2.13.8",
+			PURL:      "pkg:conan/catch2@2.13.8",
+			Locations: fixtureLocationSet,
+			Language:  pkg.CPP,
+			Type:      pkg.ConanPkg,
+			Metadata: pkg.ConanfileEntry{
+				Ref: "catch2/2.13.8",
+			},
+		},
+		{
+			Name:      "zlib",
+			Version:   "1.3.1",
+			PURL:      "pkg:conan/zlib@1.3.1",
+			Locations: fixtureLocationSet,
+			Language:  pkg.CPP,
+			Type:      pkg.ConanPkg,
+			Metadata: pkg.ConanfileEntry{
+				Ref: "zlib/1.3.1",
+			},
+		},
+	}
+
+	var expectedRelationships []artifact.Relationship
+
+	pkgtest.TestFileParser(t, fixture, parseConanfile, expected, expectedRelationships)
+}

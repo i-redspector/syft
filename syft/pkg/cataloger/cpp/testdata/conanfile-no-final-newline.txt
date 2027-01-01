@@ -1,0 +1,3 @@
+[requires]
+catch2/2.13.8
+zlib/1.3.1

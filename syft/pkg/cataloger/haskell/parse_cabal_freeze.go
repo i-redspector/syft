@@ -1,13 +1,11 @@
 package haskell
 
 import (
-	"bufio"
 	"context"
-	"errors"
 	"fmt"
-	"io"
 	"strings"
 
+	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -18,17 +16,11 @@ var _ generic.Parser = parseCabalFreeze
 
 // parseCabalFreeze is a parser function for cabal.project.freeze contents, returning all packages discovered.
 func parseCabalFreeze(_ context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.Relationship, error) {
-	r := bufio.NewReader(reader)
+	// a line scanner also returns the last line when the file does not end with a newline
+	scanner := internal.NewLineScanner(reader)
 	var pkgs []pkg.Package
-	for {
-		line, err := r.ReadString('\n')
-		switch {
-		case errors.Is(err, io.EOF):
-			return pkgs, nil, nil
-		case err != nil:
-			return nil, nil, fmt.Errorf("failed to parse cabal.project.freeze file: %w", err)
-		}
-
+	for scanner.Scan() {
+		line := scanner.Text()
 		if !strings.Contains(line, "any.") {
 			continue
 		}
@@ -61,4 +53,8 @@ func parseCabalFreeze(_ context.Context, _ file.Resolver, _ *generic.Environment
 			),
 		)
 	}
+	if err := scanner.Err(); err != nil {
+		return nil, nil, fmt.Errorf("failed to parse cabal.project.freeze file: %w", err)
+	}
+	return pkgs, nil, nil
 }

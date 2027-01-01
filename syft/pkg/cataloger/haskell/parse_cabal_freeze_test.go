@@ -109,3 +109,32 @@ func TestParseCabalFreeze(t *testing.T) {
 
 	pkgtest.TestFileParser(t, fixture, parseCabalFreeze, expectedPkgs, expectedRelationships)
 }
+
+func TestParseCabalFreezeWithoutFinalNewline(t *testing.T) {
+	// the last constraint is on a line that does not end with a newline
+	fixture := "testdata/cabal.project.freeze-no-final-newline"
+	locationSet := file.NewLocationSet(file.NewLocation(fixture))
+
+	expectedPkgs := []pkg.Package{
+		{
+			Name:      "Cabal",
+			Version:   "3.2.1.0",
+			PURL:      "pkg:hackage/Cabal@3.2.1.0",
+			Locations: locationSet,
+			Language:  pkg.Haskell,
+			Type:      pkg.HackagePkg,
+		},
+		{
+			Name:      "zlib",
+			Version:   "0.6.3.0",
+			PURL:      "pkg:hackage/zlib@0.6.3.0",
+			Locations: locationSet,
+			Language:  pkg.Haskell,
+			Type:      pkg.HackagePkg,
+		},
+	}
+
+	var expectedRelationships []artifact.Relationship
+
+	pkgtest.TestFileParser(t, fixture, parseCabalFreeze, expectedPkgs, expectedRelationships)
+}
